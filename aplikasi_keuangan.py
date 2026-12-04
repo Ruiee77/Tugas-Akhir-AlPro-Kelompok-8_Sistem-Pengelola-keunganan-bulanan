@@ -96,8 +96,45 @@ def tampil_menu():
     print("2. Tambah Pemasukan")
     print("3. Tambah Pengeluaran")
     print("4. Menabung")
+    print("5. Analisa")
     print("0. Keluar")
     print("-" * 40)
+    
+    
+    # ------------------------------------------------------------- ANALISA
+def menu_analisa(data):
+    while True:
+        print("\n=== ANALISA ===")
+        print("1. Saldo & tabungan")
+        print("2. Perbandingan pemasukan dan pengeluaran")
+        print("3. Kembali ke menu")
+        pilihan = input("Pilih menu (1-3): ").strip()
+
+        if pilihan == "1":
+            print("\n--- Saldo & Tabungan ---")
+            print("Saldo    :", format_rupiah(data["saldo"]))
+            print("Tabungan :", format_rupiah(data["tabungan"]))
+
+        elif pilihan == "2":
+            pemasukan = data["pemasukan"]
+            pengeluaran = data["pengeluaran"]
+            selisih = pemasukan - pengeluaran
+
+            print("\n--- Pemasukan vs Pengeluaran ---")
+            print("Pemasukan   :", format_rupiah(pemasukan))
+            print("Pengeluaran :", format_rupiah(pengeluaran))
+
+            if pengeluaran > pemasukan:
+                print("PERINGATAN: Pengeluaran melebihi pemasukan!")
+                print("Kekurangan  :", format_rupiah(abs(selisih)))
+            else:
+                print("Aman, pengeluaran masih di bawah pemasukan.")
+                print("Sisa        :", format_rupiah(selisih))
+
+        elif pilihan == "3":
+            return
+        else:
+            print("Pilihan tidak valid, coba lagi.")
 
 
 # ----------------------------------------------------------------- MAIN
@@ -121,6 +158,8 @@ def main():
                 tambah_pengeluaran(data)
             elif pilihan == "4":
                 menabung(data)
+            elif pilihan == "5":
+                menu_analisa(data)
             elif pilihan == "0":
                 # EXIT MANUAL
                 print("Terima kasih, program selesai.")
