@@ -99,9 +99,8 @@ def tampil_menu():
     print("5. Analisa")
     print("0. Keluar")
     print("-" * 40)
-    
-    
-    # ------------------------------------------------------------- ANALISA
+     
+# ------------------------------------------------------------- ANALISA
 def menu_analisa(data):
     while True:
         print("\n=== ANALISA ===")
