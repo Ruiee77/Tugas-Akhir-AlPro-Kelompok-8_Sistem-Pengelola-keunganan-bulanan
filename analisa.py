@@ -1,6 +1,4 @@
-"""
-analisa.py - Modul analisa keuangan & konfirmasi selesai.
-"""
+
 from pengeluaran_dan_pemasukan import format_rp
 
 

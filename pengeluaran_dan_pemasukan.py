@@ -1,9 +1,4 @@
-"""
-pengeluaran_dan_pemasukan.py - Modul pemasukan, pengeluaran, dan helper nominal.
 
-Menggabungkan fungsi pemasukan dan pengeluaran yang sebelumnya tersebar di
-main.py dan pengeluaran dan pemasukan.py dengan struktur data terpadu.
-"""
 
 KATEGORI_PENGELUARAN = [
     "Makanan & Minuman",
