@@ -1,14 +1,4 @@
-"""
-main.py - Aplikasi Pengelola Keuangan Bulanan
-Menggabungkan modul:
-- login.py (daftar, login_user)
-- pengeluaran_dan_pemasukan.py (pemasukan, pengeluaran, format_rp, buat_data)
-- analisa.py (menu_analisa)
-- (vacant) menu_nadib untuk integrasi nadib_menu.py nanti
 
-Menyimpan & memuat data keuangan per pengguna di keuangan.json.
-Jalankan: python main.py
-"""
 import json
 import os
 

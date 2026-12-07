@@ -1,12 +1,4 @@
 """
-login.py - modul Daftar & Login (akun disimpan di users.json)
-
-Akun di memori berbentuk dictionary, terpisah dari data keuangan:
-    akun = {"username": "password"}
-
-Dipanggil dari main.py dengan:
-    from login import daftar, login
-
 File users.json dicari di folder yang SAMA dengan login.py.
 Bisa membaca dua format isi users.json:
   1) {"budi": "1234"}                                  (password teks biasa)
