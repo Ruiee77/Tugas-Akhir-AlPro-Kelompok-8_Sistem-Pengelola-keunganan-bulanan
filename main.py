@@ -4,12 +4,12 @@ import os
 
 from analisa import menu_analisa
 from login import daftar, login_user
+from menu_nadib_apdet import menu_sisa_uang
 from pengeluaran_dan_pemasukan import (
-    baca_nominal,
     buat_data,
-    format_rp,
     menu_pemasukan,
     menu_pengeluaran,
+    rp,
 )
 
 BATAS_INPUT_SALAH = 3   # salah pilih menu 3x berturut-turut -> keluar otomatis
@@ -19,7 +19,7 @@ FILE_KEUANGAN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "keuang
 
 # ---------------------------------------------------- SIMPAN / MUAT DATA USER
 def _normalisasi_data(mentah):
-    """Pastikan struktur data user lengkap sesuai buat_data()."""
+    """Pastikan struktur data user lengkap sesuai buat_data() dari menu_nadib_apdet."""
     standar = buat_data()
     if not isinstance(mentah, dict):
         return standar
@@ -89,34 +89,12 @@ def tampil_dashboard(data, username=None):
     else:
         print("               DASHBOARD")
     print("=" * 40)
-    print(f"Saldo        : {format_rp(data['saldo'])}")
-    print(f"Pemasukan    : {format_rp(data['pemasukan'])}")
-    print(f"Pengeluaran  : {format_rp(data['pengeluaran'])}")
-    print(f"Tabungan     : {format_rp(data['tabungan'])}")
-    print(f"Uang Darurat : {format_rp(data.get('uang_darurat', 0))}")
+    print(f"Saldo        : {rp(data['saldo'])}")
+    print(f"Pemasukan    : {rp(data['pemasukan'])}")
+    print(f"Pengeluaran  : {rp(data['pengeluaran'])}")
+    print(f"Tabungan     : {rp(data['tabungan'])}")
+    print(f"Uang Darurat : {rp(data.get('uang_darurat', 0))}")
     print("=" * 40 + "\n")
-
-
-# --------------------------------------------------------------- FITUR TAMBAHAN
-def menabung(data):
-    """Pindahkan sebagian saldo ke tabungan."""
-    nominal = baca_nominal("Jumlah ditabung: Rp ")
-    if nominal is None:
-        return
-    if nominal > data["saldo"]:
-        print("Saldo tidak cukup.\n")
-        return
-    data["tabungan"] += nominal
-    data["saldo"] -= nominal
-    print("Tabungan berhasil ditambah.\n")
-
-
-def menu_nadib(data):
-    """
-    Vacant placeholder untuk modul nadib_menu.py.
-    Nantinya akan memanggil menu_sisa_uang(data) / fitur dari nadib_menu.py.
-    """
-    print("\n[Info] Fitur menu Nadib (Sisa Uang) belum dihubungkan.\n")
 
 
 # ------------------------------------------------------------------ MENU AWAL
@@ -184,9 +162,8 @@ def tampil_menu():
     print("1. Lihat Dashboard")
     print("2. Pemasukan")
     print("3. Pengeluaran")
-    print("4. Menabung")
-    print("5. Sisa Uang / Nadib (belum aktif)")
-    print("6. Analisa Keuangan")
+    print("4. Sisa Uang (Tabungan & Uang Darurat)")
+    print("5. Analisa Keuangan")
     print("0. Keluar")
     print("-" * 40)
 
@@ -205,10 +182,8 @@ def menu_utama(data, username=None):
         elif pilihan == "3":
             menu_pengeluaran(data)
         elif pilihan == "4":
-            menabung(data)
+            menu_sisa_uang(data)
         elif pilihan == "5":
-            menu_nadib(data)
-        elif pilihan == "6":
             menu_analisa(data)
         elif pilihan == "0":
             print("Terima kasih, program selesai.")
