@@ -92,13 +92,13 @@ def input_pengeluaran(data, kategori):
 def menu_pengeluaran(data):
     """
     Menu list pengeluaran (8 kategori + Kembali).
-    Setelah input, user bisa 'keluar' (kembali ke menu utama) atau
-    'merubah pengeluaran lain' (pilih kategori lain) tanpa balik ke menu utama.
+    Setelah input, daftar kategori ditampilkan kembali.
     """
     while True:
         print("\n===== LIST PENGELUARAN =====")
+        print(f"Sisa saldo: {rp(data['saldo'])}")
         for i, nama in enumerate(KATEGORI, start=1):
-            print(f"{i}. {nama}")
+            print(f"{i}. {nama}: {rp(data['rincian_pengeluaran'][nama])}")
         print(f"{len(KATEGORI) + 1}. Kembali")
 
         valid = [str(n) for n in range(1, len(KATEGORI) + 2)]
@@ -110,20 +110,7 @@ def menu_pengeluaran(data):
             return
 
         kategori = KATEGORI[int(pilihan) - 1]
-
-        # lanjut input untuk kategori terpilih, ulangi selama user mau "merubah pengeluaran lain"
-        while True:
-            input_pengeluaran(data, kategori)
-
-            print("\nKetik 'keluar' untuk kembali ke menu utama")
-            print("Ketik 'merubah pengeluaran lain' untuk memilih kategori lain")
-            aksi = input_pilihan("Pilihan anda: ", ["keluar", "merubah pengeluaran lain"])
-
-            if aksi == "keluar":
-                print("Keluar dari menu pengeluaran...")
-                return
-            # aksi == "merubah pengeluaran lain" -> tampilkan daftar kategori lagi
-            break
+        input_pengeluaran(data, kategori)
 
 
 # ---------------------------------------------------------------- SISA UANG
