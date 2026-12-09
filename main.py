@@ -4,7 +4,7 @@ import os
 
 from analisa import menu_analisa
 from login import daftar, login_user
-from menu_nadib_apdet import menu_sisa_uang
+from alokasi_saldo import menu_sisa_uang
 from pengeluaran_dan_pemasukan import (
     buat_data,
     menu_pemasukan,
