@@ -1,10 +1,10 @@
 {
   "nadzif": {
-    "saldo": 9888000,
+    "saldo": 3788000,
     "pemasukan": 10000000,
-    "pengeluaran": 112000,
-    "tabungan": 0,
-    "uang_darurat": 0,
+    "pengeluaran": 212000,
+    "tabungan": 5000000,
+    "uang_darurat": 1000000,
     "rincian_pengeluaran": {
       "Makan & Minum Perbulan": 112000,
       "Transportasi": 0,
@@ -12,7 +12,7 @@
       "Komunikasi": 0,
       "Perawatan Diri": 0,
       "Kesehatan": 0,
-      "Tagihan": 0,
+      "Tagihan": 100000,
       "Lain-lain": 0
     },
     "riwayat": [
@@ -36,10 +36,47 @@
         "kategori": "Makan & Minum Perbulan",
         "nominal": 12000,
         "catatan": "makan siang"
+      },
+      {
+        "tanggal": "2026-12-09 16:30",
+        "tipe": "pengeluaran",
+        "kategori": "Tagihan",
+        "nominal": 100000,
+        "catatan": ""
       }
     ],
     "budget": {
       "Makan & Minum Perbulan": 500000,
+      "Transportasi": 0,
+      "Pendidikan": 0,
+      "Komunikasi": 0,
+      "Perawatan Diri": 0,
+      "Kesehatan": 0,
+      "Tagihan": 0,
+      "Lain-lain": 0
+    },
+    "target_tabungan": 0,
+    "target_uang_darurat": 0
+  },
+  "rafi": {
+    "saldo": 0,
+    "pemasukan": 0,
+    "pengeluaran": 0,
+    "tabungan": 0,
+    "uang_darurat": 0,
+    "rincian_pengeluaran": {
+      "Makan & Minum Perbulan": 0,
+      "Transportasi": 0,
+      "Pendidikan": 0,
+      "Komunikasi": 0,
+      "Perawatan Diri": 0,
+      "Kesehatan": 0,
+      "Tagihan": 0,
+      "Lain-lain": 0
+    },
+    "riwayat": [],
+    "budget": {
+      "Makan & Minum Perbulan": 0,
       "Transportasi": 0,
       "Pendidikan": 0,
       "Komunikasi": 0,

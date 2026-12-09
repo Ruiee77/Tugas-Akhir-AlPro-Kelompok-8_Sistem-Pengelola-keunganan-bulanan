@@ -2,6 +2,24 @@
 
 from datetime import datetime
 
+from tui import (
+    ABU,
+    BOLD,
+    HIJAU,
+    KUNING,
+    MERAH,
+    PUTIH,
+    RESET,
+    TEAL,
+    UNGU,
+    cetak_error,
+    cetak_info,
+    cetak_sukses,
+    header_halaman,
+    jeda,
+    kotak_menu,
+)
+
 KATEGORI = [
     "Makan & Minum Perbulan",
     "Transportasi",
@@ -127,46 +145,53 @@ def tambah_pemasukan(data):
     Input nominal pemasukan dengan konfirmasi kebenaran nominal.
     User dapat mengetik 'batal' untuk kembali ke menu pemasukan.
     """
-    print("\n--- Tambah Pemasukan ---")
-    print(f"Saldo saat ini: {format_rp(data['saldo'])}")
+    header_halaman("TAMBAH PEMASUKAN", f"Saldo saat ini: {format_rp(data['saldo'])}", warna=HIJAU)
 
     while True:
         nominal = input_nominal(
-            "Masukkan nominal pemasukan (Rp) (ketik 'batal' untuk kembali): "
+            f"{TEAL}▸{RESET} Masukkan nominal pemasukan (Rp) {ABU}(ketik 'batal' untuk kembali){RESET}: "
         )
         if nominal is None:
-            print("Input pemasukan dibatalkan.")
+            cetak_info("Input pemasukan dibatalkan.")
+            jeda()
             return False
 
         status = konfirmasi_nominal("Nominal pemasukan", nominal)
         if status == "ulang":
             continue
         if status == "batal":
-            print("Input pemasukan dibatalkan.")
+            cetak_info("Input pemasukan dibatalkan.")
+            jeda()
             return False
 
-        catatan = input("Catatan/sumber pemasukan (opsional, Enter untuk lewati): ").strip()
+        catatan = input(f"{TEAL}▸{RESET} Catatan/sumber pemasukan {ABU}(opsional, Enter untuk lewati){RESET}: ").strip()
         data["saldo"] += nominal
         data["pemasukan"] += nominal
         _catat_riwayat(data, "pemasukan", "Pemasukan", nominal, catatan)
-        print(f"Pemasukan {format_rp(nominal)} berhasil ditambahkan!")
-        print(f"Saldo terbaru: {format_rp(data['saldo'])}")
+        print()
+        cetak_sukses(f"Pemasukan {format_rp(nominal)} berhasil ditambahkan!")
+        cetak_info(f"Saldo terbaru: {BOLD}{format_rp(data['saldo'])}{RESET}")
+        jeda()
         return True
 
 
 def menu_pemasukan(data):
     """Menu interaktif untuk menambah pemasukan."""
     while True:
-        print("\n==== MENU PEMASUKAN ====")
-        print(f"Saldo saat ini : {format_rp(data['saldo'])}")
-        print("1. Tambah Pemasukan")
-        print("2. Kembali")
+        header_halaman("MENU PEMASUKAN", f"Saldo saat ini: {format_rp(data['saldo'])}", warna=HIJAU)
+        kotak_menu(
+            "PILIHAN PEMASUKAN",
+            [
+                f"{HIJAU}[1]{RESET} {BOLD}Tambah Pemasukan{RESET}  {ABU}(Catat uang masuk baru){RESET}",
+                f"{ABU}[2]{RESET} Kembali ke Menu Utama",
+            ],
+            warna=HIJAU,
+        )
 
-        pilihan = input_pilihan("Pilih menu (1/2): ", ["1", "2"])
+        pilihan = input_pilihan(f"{TEAL}▸{RESET} Pilih menu (1/2): ", ["1", "2"])
         if pilihan == "1":
             tambah_pemasukan(data)
         else:
-            print("Kembali ke menu utama...")
             return
 
 
@@ -178,24 +203,25 @@ def input_pengeluaran(data, kategori):
     """
     data.setdefault("rincian_pengeluaran", {}).setdefault(kategori, 0)
 
-    print(f"\n--- Pengeluaran: {kategori} ---")
-    print(f"Saldo anda saat ini: {format_rp(data['saldo'])}")
+    header_halaman(f"CATAT PENGELUARAN: {kategori.upper()}", f"Saldo saat ini: {format_rp(data['saldo'])}", warna=MERAH)
 
     if data["saldo"] <= 0:
-        print("Saldo anda tidak mencukupi. Isi pemasukan anda terlebih dahulu.")
+        cetak_error("Saldo anda tidak mencukupi. Isi pemasukan anda terlebih dahulu.")
+        jeda()
         return False
 
     while True:
         nominal = input_nominal(
-            "Masukkan nominal pengeluaran (Rp) (ketik 'batal' untuk kembali): "
+            f"{TEAL}▸{RESET} Masukkan nominal pengeluaran (Rp) {ABU}(ketik 'batal' untuk kembali){RESET}: "
         )
         if nominal is None:
-            print("Input pengeluaran dibatalkan.")
+            cetak_info("Input pengeluaran dibatalkan.")
+            jeda()
             return False
 
         if nominal > data["saldo"]:
-            print(
-                f"Saldo anda tidak mencukupi (sisa saldo: {format_rp(data['saldo'])}). "
+            cetak_error(
+                f"Saldo tidak mencukupi (sisa saldo: {format_rp(data['saldo'])}). "
                 "Masukkan nominal lebih kecil atau ketik 'batal'."
             )
             continue
@@ -204,13 +230,16 @@ def input_pengeluaran(data, kategori):
         if status == "ulang":
             continue
         if status == "batal":
-            print("Input pengeluaran dibatalkan.")
+            cetak_info("Input pengeluaran dibatalkan.")
+            jeda()
             return False
 
-        catatan = input("Catatan pengeluaran (opsional, Enter untuk lewati): ").strip()
+        catatan = input(f"{TEAL}▸{RESET} Catatan pengeluaran {ABU}(opsional, Enter untuk lewati){RESET}: ").strip()
+        print()
         _catat_pengeluaran(data, kategori, nominal, catatan)
-        print(f"Berhasil mencatat {format_rp(nominal)} untuk {kategori}.")
-        print(f"Sisa saldo: {format_rp(data['saldo'])}")
+        cetak_sukses(f"Berhasil mencatat {format_rp(nominal)} untuk {kategori}.")
+        cetak_info(f"Sisa saldo: {BOLD}{format_rp(data['saldo'])}{RESET}")
+        jeda()
         return True
 
 
@@ -225,18 +254,19 @@ def menu_pengeluaran(data):
     Setelah input atau batal, daftar kategori ditampilkan kembali.
     """
     while True:
-        print("\n===== LIST PENGELUARAN =====")
-        print(f"Sisa saldo: {format_rp(data['saldo'])}")
+        header_halaman("MENU PENGELUARAN", f"Sisa saldo tersedia: {format_rp(data['saldo'])}", warna=MERAH)
+        baris_kat = []
         for i, nama in enumerate(KATEGORI, start=1):
             nilai_kat = data.get("rincian_pengeluaran", {}).get(nama, 0)
-            print(f"{i}. {nama}: {format_rp(nilai_kat)}")
-        print(f"{len(KATEGORI) + 1}. Kembali")
+            baris_kat.append(f"{MERAH}[{i}]{RESET} {nama:<25} {ABU}│{RESET} Total: {PUTIH}{format_rp(nilai_kat)}{RESET}")
+        baris_kat.append(f"{ABU}[{len(KATEGORI) + 1}]{RESET} Kembali ke Menu Utama")
+
+        kotak_menu("PILIH KATEGORI PENGELUARAN", baris_kat, warna=MERAH)
 
         valid = [str(n) for n in range(1, len(KATEGORI) + 2)]
-        pilihan = input_pilihan(f"Pilih kategori (1-{len(KATEGORI) + 1}): ", valid)
+        pilihan = input_pilihan(f"{TEAL}▸{RESET} Pilih kategori (1-{len(KATEGORI) + 1}): ", valid)
 
         if pilihan == str(len(KATEGORI) + 1):
-            print("Kembali ke menu utama...")
             return
 
         kategori = KATEGORI[int(pilihan) - 1]
@@ -244,35 +274,40 @@ def menu_pengeluaran(data):
 
 
 # ---------------------------------------------------------- RIWAYAT & BUDGET
-def _tampilkan_riwayat(daftar_riwayat):
-    """Cetak daftar transaksi dengan nomor urut."""
+def _tampilkan_riwayat(daftar_riwayat, judul="DAFTAR TRANSAKSI"):
+    """Cetak daftar transaksi di dalam kotak rapi."""
     if not daftar_riwayat:
-        print("Belum ada transaksi yang sesuai.")
+        kotak_menu(judul, [f"{ABU}Belum ada transaksi yang sesuai.{RESET}"], warna=KUNING)
         return
-    print("\nNo | Tanggal          | Tipe        | Kategori               | Nominal        | Catatan")
-    print("-" * 92)
+    baris = []
     for idx, item in enumerate(daftar_riwayat, start=1):
         tgl = item.get("tanggal", "-")
         tipe = item.get("tipe", "-")
-        kat = item.get("kategori", "-")[:22]
+        ikon = f"{HIJAU}▲ IN {RESET}" if tipe == "pemasukan" else f"{MERAH}▼ OUT{RESET}"
+        kat = item.get("kategori", "-")[:18]
         nom = format_rp(item.get("nominal", 0))
         cat = item.get("catatan", "")
-        print(f"{idx:<2} | {tgl:<16} | {tipe:<11} | {kat:<22} | {nom:<14} | {cat}")
+        teks_cat = f" {ABU}({cat[:14]}){RESET}" if cat else ""
+        baris.append(f"{KUNING}[{idx}]{RESET} {ABU}{tgl}{RESET} {ikon} {kat:<18} {BOLD}{nom}{RESET}{teks_cat}")
+    kotak_menu(judul, baris, warna=KUNING)
 
 
 def _hapus_transaksi(data):
     """Hapus satu transaksi dari riwayat dan kembalikan saldo/totalnya."""
     riwayat = data.get("riwayat", [])
     if not riwayat:
-        print("Riwayat kosong.")
+        cetak_info("Riwayat kosong.")
+        jeda()
         return
 
-    _tampilkan_riwayat(riwayat)
-    pilih = input("Masukkan nomor transaksi yang ingin dihapus ('batal' untuk kembali): ").strip().lower()
+    header_halaman("HAPUS TRANSAKSI", "Pilih nomor transaksi yang ingin dibatalkan", warna=MERAH)
+    _tampilkan_riwayat(riwayat, "PILIH TRANSAKSI UNTUK DIHAPUS")
+    pilih = input(f"{TEAL}▸{RESET} Masukkan nomor transaksi {ABU}('batal' untuk kembali){RESET}: ").strip().lower()
     if pilih in ("batal", "b"):
         return
     if not pilih.isdigit() or not (1 <= int(pilih) <= len(riwayat)):
-        print("Nomor transaksi tidak valid.")
+        cetak_error("Nomor transaksi tidak valid.")
+        jeda()
         return
 
     item = riwayat[int(pilih) - 1]
@@ -281,16 +316,18 @@ def _hapus_transaksi(data):
     kat = item.get("kategori", "Lain-lain")
 
     konfirmasi = input_pilihan(
-        f"Hapus transaksi {tipe} {kat} sebesar {format_rp(nominal)}? (y/n): ",
+        f"{KUNING}▸{RESET} Hapus transaksi {tipe} {kat} sebesar {format_rp(nominal)}? (y/n): ",
         ["y", "ya", "yes", "n", "tidak", "no"],
     )
     if konfirmasi not in ("y", "ya", "yes"):
-        print("Penghapusan dibatalkan.")
+        cetak_info("Penghapusan dibatalkan.")
+        jeda()
         return
 
     if tipe == "pemasukan":
         if data["saldo"] < nominal:
-            print("Tidak bisa dihapus karena saldo saat ini lebih kecil dari nominal pemasukan tersebut.")
+            cetak_error("Tidak bisa dihapus karena saldo saat ini lebih kecil dari nominal pemasukan tersebut.")
+            jeda()
             return
         data["saldo"] -= nominal
         data["pemasukan"] = max(0, data["pemasukan"] - nominal)
@@ -301,27 +338,40 @@ def _hapus_transaksi(data):
         rincian[kat] = max(0, rincian.get(kat, 0) - nominal)
 
     riwayat.pop(int(pilih) - 1)
-    print("Transaksi berhasil dihapus dan saldo diperbarui.")
+    cetak_sukses("Transaksi berhasil dihapus dan saldo diperbarui.")
+    jeda()
 
 
 def menu_riwayat(data):
     """Menu untuk melihat, memfilter, atau menghapus riwayat transaksi."""
     while True:
-        print("\n===== RIWAYAT TRANSAKSI =====")
-        print("1. Lihat semua riwayat")
-        print("2. Filter pemasukan saja")
-        print("3. Filter pengeluaran saja")
-        print("4. Hapus / batalkan transaksi")
-        print("5. Kembali")
+        header_halaman("RIWAYAT TRANSAKSI", "Lihat, filter, atau hapus catatan transaksi", warna=KUNING)
+        kotak_menu(
+            "PILIHAN RIWAYAT",
+            [
+                f"{KUNING}[1]{RESET} Lihat Semua Riwayat",
+                f"{HIJAU}[2]{RESET} Filter Pemasukan Saja",
+                f"{MERAH}[3]{RESET} Filter Pengeluaran Saja",
+                f"{MERAH}[4]{RESET} Hapus / Batalkan Transaksi",
+                f"{ABU}[5]{RESET} Kembali ke Menu Utama",
+            ],
+            warna=KUNING,
+        )
 
-        pilihan = input_pilihan("Pilih menu (1-5): ", ["1", "2", "3", "4", "5"])
+        pilihan = input_pilihan(f"{TEAL}▸{RESET} Pilih menu (1-5): ", ["1", "2", "3", "4", "5"])
         riwayat = data.get("riwayat", [])
         if pilihan == "1":
+            header_halaman("SEMUA RIWAYAT TRANSAKSI", warna=KUNING)
             _tampilkan_riwayat(riwayat)
+            jeda()
         elif pilihan == "2":
-            _tampilkan_riwayat([r for r in riwayat if r.get("tipe") == "pemasukan"])
+            header_halaman("RIWAYAT PEMASUKAN", warna=HIJAU)
+            _tampilkan_riwayat([r for r in riwayat if r.get("tipe") == "pemasukan"], "DAFTAR PEMASUKAN")
+            jeda()
         elif pilihan == "3":
-            _tampilkan_riwayat([r for r in riwayat if r.get("tipe") == "pengeluaran"])
+            header_halaman("RIWAYAT PENGELUARAN", warna=MERAH)
+            _tampilkan_riwayat([r for r in riwayat if r.get("tipe") == "pengeluaran"], "DAFTAR PENGELUARAN")
+            jeda()
         elif pilihan == "4":
             _hapus_transaksi(data)
         else:
@@ -334,24 +384,33 @@ def menu_budget(data):
     rincian = data.get("rincian_pengeluaran", {})
 
     while True:
-        print("\n===== ANGGARAN (BUDGET) PER KATEGORI =====")
+        header_halaman("ANGGARAN (BUDGET) PER KATEGORI", "Atur batas pengeluaran agar keuangan tetap terkontrol", warna=UNGU)
+        baris = []
         for i, nama in enumerate(KATEGORI, start=1):
             batas = budget.get(nama, 0)
             terpakai = rincian.get(nama, 0)
-            status_batas = format_rp(batas) if batas > 0 else "Belum diatur"
-            print(f"{i}. {nama:<24} | Terpakai: {format_rp(terpakai):<13} | Batas: {status_batas}")
-        print(f"{len(KATEGORI) + 1}. Kembali")
+            if batas <= 0:
+                status = f"{ABU}Belum diatur{RESET}"
+            elif terpakai > batas:
+                status = f"{MERAH}Melebihi ({format_rp(batas)}){RESET}"
+            else:
+                status = f"{HIJAU}{format_rp(batas)}{RESET}"
+            baris.append(f"{UNGU}[{i}]{RESET} {nama:<24} {ABU}│{RESET} Terpakai: {format_rp(terpakai):<13} {ABU}│{RESET} Batas: {status}")
+        baris.append(f"{ABU}[{len(KATEGORI) + 1}]{RESET} Kembali ke Menu Utama")
+
+        kotak_menu("DAFTAR ANGGARAN KATEGORI", baris, warna=UNGU)
 
         valid = [str(n) for n in range(1, len(KATEGORI) + 2)]
-        pilihan = input_pilihan(f"Pilih kategori untuk atur batas (1-{len(KATEGORI) + 1}): ", valid)
+        pilihan = input_pilihan(f"{TEAL}▸{RESET} Pilih kategori untuk atur batas (1-{len(KATEGORI) + 1}): ", valid)
         if pilihan == str(len(KATEGORI) + 1):
             return
 
         kategori = KATEGORI[int(pilihan) - 1]
-        nominal = input_nominal(f"Masukkan batas anggaran untuk {kategori} (Rp) ('batal' untuk kembali): ")
+        nominal = input_nominal(f"{TEAL}▸{RESET} Batas anggaran untuk {kategori} (Rp) {ABU}('batal' untuk kembali){RESET}: ")
         if nominal is not None:
             budget[kategori] = nominal
-            print(f"Anggaran {kategori} diatur menjadi {format_rp(nominal)}.")
+            cetak_sukses(f"Anggaran {kategori} diatur menjadi {format_rp(nominal)}.")
+            jeda()
 
 
 if __name__ == "__main__":
