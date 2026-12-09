@@ -1,0 +1,54 @@
+{
+  "nadzif": {
+    "saldo": 9888000,
+    "pemasukan": 10000000,
+    "pengeluaran": 112000,
+    "tabungan": 0,
+    "uang_darurat": 0,
+    "rincian_pengeluaran": {
+      "Makan & Minum Perbulan": 112000,
+      "Transportasi": 0,
+      "Pendidikan": 0,
+      "Komunikasi": 0,
+      "Perawatan Diri": 0,
+      "Kesehatan": 0,
+      "Tagihan": 0,
+      "Lain-lain": 0
+    },
+    "riwayat": [
+      {
+        "tanggal": "2026-12-09 09:41",
+        "tipe": "pemasukan",
+        "kategori": "Pemasukan",
+        "nominal": 10000000,
+        "catatan": "gaji bulanan"
+      },
+      {
+        "tanggal": "2026-12-09 09:42",
+        "tipe": "pengeluaran",
+        "kategori": "Makan & Minum Perbulan",
+        "nominal": 100000,
+        "catatan": ""
+      },
+      {
+        "tanggal": "2026-12-09 10:08",
+        "tipe": "pengeluaran",
+        "kategori": "Makan & Minum Perbulan",
+        "nominal": 12000,
+        "catatan": "makan siang"
+      }
+    ],
+    "budget": {
+      "Makan & Minum Perbulan": 500000,
+      "Transportasi": 0,
+      "Pendidikan": 0,
+      "Komunikasi": 0,
+      "Perawatan Diri": 0,
+      "Kesehatan": 0,
+      "Tagihan": 0,
+      "Lain-lain": 0
+    },
+    "target_tabungan": 0,
+    "target_uang_darurat": 0
+  }
+}

@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kelola Uang - Finance Tracker Pro</title>
+  <style>
+    :root {
+      --bg-main: #1A1A2E;
+      --bg-sidebar: #121324;
+      --card-bg: #16213E;
+      --card-border: #272B45;
+      --text-main: #F7FFF7;
+      --text-muted: #9EABB8;
+      --accent-teal: #4ECDC4;
+      --accent-coral: #FF6B6B;
+      --accent-purple: #A78BFA;
+      --accent-amber: #FBBF24;
+      --accent-blue: #38BDF8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      min-height: 100vh;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(18, 19, 36, 0.4); }
+    ::-webkit-scrollbar-thumb { background: rgba(158, 171, 184, 0.3); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(158, 171, 184, 0.5); }
+
+    .hidden { display: none !important; }
+
+    /* ---------------- LOGIN SCREEN ---------------- */
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at top right, rgba(78, 205, 196, 0.12), transparent 45%),
+                  radial-gradient(circle at bottom left, rgba(255, 107, 107, 0.10), transparent 45%),
+                  var(--bg-main);
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 34px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .logo-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .logo-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent-teal), var(--accent-coral));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      color: var(--bg-main);
+      font-weight: 800;
+      box-shadow: 0 8px 20px rgba(78, 205, 196, 0.22);
+      flex-shrink: 0;
+    }
+
+    .badge-pro {
+      padding: 2px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(78, 205, 196, 0.15);
+      color: var(--accent-teal);
+      border: 1px solid rgba(78, 205, 196, 0.35);
+      border-radius: 999px;
+    }
+
+    /* ---------------- APP LAYOUT ---------------- */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 260px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--card-border);
+      display: flex;
+      flex-direction: column;
+      padding: 20px 14px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      flex-shrink: 0;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 8px 18px;
+      border-bottom: 1px solid var(--card-border);
+      margin-bottom: 16px;
+    }
+
+    .sidebar-section-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      padding: 0 12px 8px;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-main);
+    }
+
+    .nav-btn.active {
+      background: rgba(78, 205, 196, 0.14);
+      color: var(--accent-teal);
+      border-color: rgba(78, 205, 196, 0.3);
+      font-weight: 700;
+    }
+
+    .logout-btn {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 107, 107, 0.25);
+      background: rgba(255, 107, 107, 0.1);
+      color: var(--accent-coral);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s ease;
+    }
+
+    .logout-btn:hover {
+      background: rgba(255, 107, 107, 0.2);
+    }
+
+    .main-area {
+      flex: 1;
+      min-width: 0;
+      padding: 20px 26px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 18px 22px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* ---------------- BUTTONS & INPUTS ---------------- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: none;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-teal {
+      background: linear-gradient(135deg, var(--accent-teal), #38b8af);
+      color: var(--bg-main);
+      box-shadow: 0 6px 18px rgba(78, 205, 196, 0.25);
+    }
+    .btn-teal:hover { filter: brightness(1.06); transform: translateY(-1px); }
+
+    .btn-coral {
+      background: linear-gradient(135deg, var(--accent-coral), #ee5253);
+      color: var(--bg-main);
+      box-shadow: 0 6px 18px rgba(255, 107, 107, 0.22);
+    }
+    .btn-coral:hover { filter: brightness(1.06); transform: translateY(-1px); }
+
+    .btn-purple {
+      background: var(--accent-purple);
+      color: var(--bg-main);
+    }
+
+    .btn-amber {
+      background: var(--accent-amber);
+      color: var(--bg-main);
+    }
+
+    .btn-ghost {
+      background: var(--bg-sidebar);
+      color: var(--text-main);
+      border: 1px solid var(--card-border);
+    }
+    .btn-ghost:hover { border-color: var(--accent-teal); }
+
+    .form-group { margin-bottom: 14px; }
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .form-control {
+      width: 100%;
+      background: var(--bg-sidebar);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      color: var(--text-main);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+    .form-control:focus { border-color: var(--accent-teal); }
+
+    /* ---------------- CARDS & GRIDS ---------------- */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 14px;
+    }
+
+    .kpi-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s ease;
+    }
+    .kpi-card:hover { transform: translateY(-2px); }
+    .kpi-bar {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+    }
+    .kpi-title { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+    .kpi-value { font-size: 20px; font-weight: 800; color: var(--text-main); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+    .card-title { font-size: 16px; font-weight: 700; }
+
+    /* ---------------- SVG CHARTS ---------------- */
+    .donut-slice {
+      transition: stroke-width 0.25s ease, opacity 0.25s ease;
+      cursor: pointer;
+    }
+    .donut-slice:hover {
+      stroke-width: 24;
+      opacity: 0.9;
+    }
+
+    .donut-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .legend-list {
+      flex: 1;
+      min-width: 200px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .legend-item { display: flex; flex-direction: column; gap: 4px; }
+    .legend-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      gap: 8px;
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-sidebar);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* ---------------- TABLES ---------------- */
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th {
+      text-align: left;
+      padding: 12px 14px;
+      color: var(--text-muted);
+      background: var(--bg-sidebar);
+      border-bottom: 1px solid var(--card-border);
+      font-weight: 700;
+      font-size: 12px;
+    }
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(39, 43, 69, 0.7);
+    }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .pill-in { background: rgba(78, 205, 196, 0.15); color: var(--accent-teal); }
+    .pill-out { background: rgba(255, 107, 107, 0.15); color: var(--accent-coral); }
+    .pill-warn { background: rgba(251, 191, 36, 0.15); color: var(--accent-amber); }
+
+    /* ---------------- TOAST ---------------- */
+    .toast-box {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .toast {
+      background: var(--card-bg);
+      border: 1px solid var(--accent-teal);
+      color: var(--text-main);
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+      animation: slideIn 0.2s ease;
+    }
+    .toast.error { border-color: var(--accent-coral); color: var(--accent-coral); }
+    .toast.warn { border-color: var(--accent-amber); color: var(--accent-amber); }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 860px) {
+      .app-shell { flex-direction: column; }
+      .sidebar { width: 100%; height: auto; position: static; }
+      .nav-list { flex-direction: row; flex-wrap: wrap; }
+      .nav-btn { width: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HALAMAN LOGIN -->
+  <section id="loginView" class="login-wrap">
+    <div class="login-card">
+      <div class="logo-row">
+        <div class="logo-icon">💰</div>
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <h1 style="font-size:20px;font-weight:800;">Kelola Uang</h1>
+            <span class="badge-pro">v1.3 Pro</span>
+          </div>
+          <p style="font-size:12px;color:var(--text-muted);">Pengatur Keuangan, Tabungan &amp; Grafik</p>
+        </div>
+      </div>
+
+      <div style="margin-top:22px;">
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          <input id="loginUser" class="form-control" type="text" placeholder="Masukkan username">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input id="loginPass" class="form-control" type="password" placeholder="Masukkan password">
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:18px;">
+          <button class="btn btn-teal" onclick="doLogin()">Masuk ke Dashboard</button>
+          <button class="btn btn-ghost" onclick="doRegister()">Daftar Akun Baru</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- APLIKASI UTAMA DENGAN SIDEBAR DASHBOARD DI KIRI -->
+  <div id="appView" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="logo-icon">💰</div>
+        <div>
+          <div style="font-size:16px;font-weight:800;line-height:1.2;">Kelola Uang</div>
+          <div id="sidebarUser" style="font-size:12px;color:var(--accent-teal);margin-top:2px;">@user</div>
+        </div>
+      </div>
+
+      <div class="sidebar-section-label">DASHBOARD MENU</div>
+      <nav class="nav-list" id="navList">
+        <button class="nav-btn active" data-page="dashboard" onclick="switchPage('dashboard')">📊 Dashboard Utama</button>
+        <button class="nav-btn" data-page="pemasukan" onclick="switchPage('pemasukan')">💵 Pemasukan</button>
+        <button class="nav-btn" data-page="pengeluaran" onclick="switchPage('pengeluaran')">🛒 Pengeluaran</button>
+        <button class="nav-btn" data-page="alokasi" onclick="switchPage('alokasi')">🏦 Tabungan &amp; Darurat</button>
+        <button class="nav-btn" data-page="grafik" onclick="switchPage('grafik')">📈 Grafik &amp; Analisa</button>
+        <button class="nav-btn" data-page="riwayat" onclick="switchPage('riwayat')">🧾 Riwayat Transaksi</button>
+        <button class="nav-btn" data-page="budget" onclick="switchPage('budget')">🎯 Anggaran (Budget)</button>
+        <button class="nav-btn" data-page="akun" onclick="switchPage('akun')">⚙️ Pengaturan Akun</button>
+      </nav>
+
+      <button class="logout-btn" onclick="doLogout()">🚪 Logout / Ganti Akun</button>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div>
+          <h2 id="pageTitle" style="font-size:20px;font-weight:800;">Dashboard Keuangan</h2>
+          <p id="pageSubtitle" style="font-size:13px;color:var(--text-muted);margin-top:2px;">Ringkasan pemasukan, pengeluaran, tabungan &amp; grafik</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-teal" onclick="switchPage('pemasukan')">+ Pemasukan</button>
+          <button class="btn btn-coral" onclick="switchPage('pengeluaran')">+ Pengeluaran</button>
+        </div>
+      </header>
+
+      <div id="pageContent"></div>
+    </main>
+  </div>
+
+  <div id="toastBox" class="toast-box"></div>
+
+  <script>
+    const PALET = ['#4ECDC4', '#FF6B6B', '#A78BFA', '#FBBF24', '#38BDF8', '#34D399', '#F472B6', '#FB923C'];
+
+    let state = {
+      token: localStorage.getItem('ku_token') || '',
+      username: '',
+      kategori: [],
+      data: null,
+      page: 'dashboard',
+      riwayatFilter: 'semua',
+    };
+
+    function rp(angka) {
+      const n = Math.round(Number(angka) || 0);
+      return 'Rp ' + n.toLocaleString('id-ID');
+    }
+
+    function showToast(msg, type = 'ok') {
+      const box = document.getElementById('toastBox');
+      const el = document.createElement('div');
+      el.className = 'toast' + (type === 'error' ? ' error' : type === 'warn' ? ' warn' : '');
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }
+
+    async function api(path, method = 'GET', body = null) {
+      const opts = {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+      };
+      if (state.token) opts.headers['Authorization'] = 'Bearer ' + state.token;
+      if (body !== null) opts.body = JSON.stringify(body);
+      const res = await fetch(path, opts);
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.pesan || 'Terjadi kesalahan');
+      return json;
+    }
+
+    // ---------------- AUTH ----------------
+    async function doLogin() {
+      const username = document.getElementById('loginUser').value.trim();
+      const password = document.getElementById('loginPass').value.trim();
+      try {
+        const res = await api('/api/login', 'POST', { username, password });
+        state.token = res.token;
+        state.username = res.username;
+        state.kategori = res.kategori;
+        state.data = res.data;
+        localStorage.setItem('ku_token', state.token);
+        enterApp();
+      } catch (e) {
+        showToast(e.message, 'error');
+      }
+    }
+
+    async function doRegister() {
+      const username = document.getElementById('loginUser').value.trim();
+      const password = document.getElementById('loginPass').value.trim();
+      try {
+        const res = await api('/api/register', 'POST', { username, password });
+        showToast(res.pesan);
+      } catch (e) {
+        showToast(e.message, 'error');
+      }
+    }
+
+    async function doLogout() {
+      try { await api('/api/logout', 'POST', {}); } catch (_) {}
+      state.token = '';
+      state.data = null;
+      localStorage.removeItem('ku_token');
+      document.getElementById('appView').classList.add('hidden');
+      document.getElementById('loginView').classList.remove('hidden');
+    }
+
+    function enterApp() {
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('appView').classList.remove('hidden');
+      document.getElementById('sidebarUser').textContent = '@' + state.username;
+      switchPage('dashboard');
+    }
+
+    document.getElementById('loginPass').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') doLogin();
+    });
+
+    // ---------------- NAVIGATION ----------------
+    function switchPage(page) {
+      state.page = page;
+      document.querySelectorAll('.nav-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.page === page);
+      });
+      renderPage();
+    }
+
+    function setHeader(title, subtitle) {
+      document.getElementById('pageTitle').textContent = title;
+      document.getElementById('pageSubtitle').textContent = subtitle;
+    }
+
+    function renderPage() {
+      const p = state.page;
+      if (p === 'dashboard') renderDashboard();
+      else if (p === 'pemasukan') renderPemasukan();
+      else if (p === 'pengeluaran') renderPengeluaran();
+      else if (p === 'alokasi') renderAlokasi();
+      else if (p === 'grafik') renderGrafik();
+      else if (p === 'riwayat') renderRiwayat();
+      else if (p === 'budget') renderBudget();
+      else if (p === 'akun') renderAkun();
+    }
+
+    // ---------------- SVG CHARTS ----------------
+    function buildBarChartSVG(data) {
+      const items = [
+        { label: 'Pemasukan', val: data.pemasukan || 0, color: '#4ECDC4' },
+        { label: 'Pengeluaran', val: data.pengeluaran || 0, color: '#FF6B6B' },
+        { label: 'Saldo', val: data.saldo || 0, color: '#38BDF8' },
+        { label: 'Tabungan', val: data.tabungan || 0, color: '#A78BFA' },
+        { label: 'Darurat', val: data.uang_darurat || 0, color: '#FBBF24' },
+      ];
+      const maxVal = Math.max(...items.map((i) => i.val), 1);
+      const W = 520, H = 240, padL = 20, padR = 20, padT = 30, padB = 34;
+      const areaH = H - padT - padB;
+      const slot = (W - padL - padR) / items.length;
+      const barW = 46;
+
+      let grid = '';
+      for (let g = 1; g <= 3; g++) {
+        const y = H - padB - (areaH * g) / 3;
+        grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#272B45" stroke-dasharray="4 4"/>`;
+      }
+      grid += `<line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#272B45" stroke-width="2"/>`;
+
+      let bars = '';
+      items.forEach((it, idx) => {
+        const cx = padL + slot * (idx + 0.5);
+        const h = (it.val / maxVal) * areaH;
+        const y = H - padB - h;
+        bars += `
+          <rect x="${cx - barW / 2}" y="${y}" width="${barW}" height="${Math.max(h, 2)}" rx="6" fill="${it.color}"></rect>
+          <text x="${cx}" y="${y - 8}" text-anchor="middle" fill="#F7FFF7" font-size="10" font-weight="700">${rp(it.val)}</text>
+          <text x="${cx}" y="${H - 12}" text-anchor="middle" fill="#9EABB8" font-size="11">${it.label}</text>
+        `;
+      });
+
+      return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;">${grid}${bars}</svg>`;
+    }
+
+    function buildDonutChartHTML(data) {
+      const rincian = data.rincian_pengeluaran || {};
+      const aktif = Object.entries(rincian).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+      if (!aktif.length) {
+        return `<p style="color:var(--text-muted);font-size:13px;padding:30px 0;text-align:center;">Belum ada pengeluaran yang tercatat.</p>`;
+      }
+
+      const total = aktif.reduce((s, [, v]) => s + v, 0);
+      const R = 64;
+      const C = 2 * Math.PI * R;
+      let offset = 0;
+
+      const slices = aktif.map(([kat, val], idx) => {
+        const frac = val / total;
+        const dash = frac * C;
+        const color = PALET[idx % PALET.length];
+        const svgSlice = `
+          <circle class="donut-slice" cx="90" cy="90" r="${R}" fill="transparent"
+            stroke="${color}" stroke-width="18"
+            stroke-dasharray="${dash} ${C - dash}"
+            stroke-dashoffset="${-offset}"
+            transform="rotate(-90 90 90)">
+            <title>${kat}: ${rp(val)} (${(frac * 100).toFixed(1)}%)</title>
+          </circle>`;
+        offset += dash;
+        return svgSlice;
+      }).join('');
+
+      const legend = aktif.map(([kat, val], idx) => {
+        const pct = (val / total) * 100;
+        const color = PALET[idx % PALET.length];
+        return `
+          <div class="legend-item">
+            <div class="legend-top">
+              <span><span class="legend-dot" style="background:${color}"></span>${kat}</span>
+              <span style="color:var(--text-muted);font-weight:700;">${pct.toFixed(1)}% · ${rp(val)}</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width:${pct}%;background:${color};"></div>
+            </div>
+          </div>`;
+      }).join('');
+
+      return `
+        <div class="donut-wrap">
+          <svg width="180" height="180" viewBox="0 0 180 180" style="flex-shrink:0;">
+            ${slices}
+            <text x="90" y="84" text-anchor="middle" fill="#9EABB8" font-size="11">Total</text>
+            <text x="90" y="102" text-anchor="middle" fill="#F7FFF7" font-size="12" font-weight="800">${rp(total)}</text>
+          </svg>
+          <div class="legend-list">${legend}</div>
+        </div>`;
+    }
+
+    // ---------------- PAGES ----------------
+    function renderDashboard() {
+      const d = state.data;
+      setHeader('Dashboard Keuangan', `Ringkasan dana & grafik untuk @${state.username}`);
+      const savingRate = d.pemasukan > 0 ? (((d.tabungan + d.uang_darurat) / d.pemasukan) * 100).toFixed(1) : '0.0';
+      const riwayatTerbaru = [...(d.riwayat || [])].reverse().slice(0, 5);
+
+      document.getElementById('pageContent').innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:18px;">
+          <div class="kpi-grid">
+            <div class="kpi-card"><div class="kpi-bar" style="background:var(--accent-blue)"></div><div class="kpi-title">Saldo Tersedia</div><div class="kpi-value">${rp(d.saldo)}</div></div>
+            <div class="kpi-card"><div class="kpi-bar" style="background:var(--accent-teal)"></div><div class="kpi-title">Total Pemasukan</div><div class="kpi-value" style="color:var(--accent-teal)">${rp(d.pemasukan)}</div></div>
+            <div class="kpi-card"><div class="kpi-bar" style="background:var(--accent-coral)"></div><div class="kpi-title">Total Pengeluaran</div><div class="kpi-value" style="color:var(--accent-coral)">${rp(d.pengeluaran)}</div></div>
+            <div class="kpi-card"><div class="kpi-bar" style="background:var(--accent-purple)"></div><div class="kpi-title">Tabungan</div><div class="kpi-value">${rp(d.tabungan)}</div></div>
+            <div class="kpi-card"><div class="kpi-bar" style="background:var(--accent-amber)"></div><div class="kpi-title">Uang Darurat</div><div class="kpi-value">${rp(d.uang_darurat)}</div></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">Ringkasan Arus Dana</span>
+                <span class="pill ${Number(savingRate) >= 20 ? 'pill-in' : 'pill-warn'}">Saving Rate: ${savingRate}%</span>
+              </div>
+              ${buildBarChartSVG(d)}
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">Proporsi Pengeluaran</span>
+              </div>
+              ${buildDonutChartHTML(d)}
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Transaksi Terbaru</span>
+              <button class="btn btn-ghost" style="padding:6px 12px;font-size:12px;" onclick="switchPage('riwayat')">Lihat Semua</button>
+            </div>
+            ${riwayatTerbaru.length ? `
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Tanggal</th><th>Tipe</th><th>Kategori</th><th>Nominal</th><th>Catatan</th></tr></thead>
+                  <tbody>
+                    ${riwayatTerbaru.map((r) => `
+                      <tr>
+                        <td style="color:var(--text-muted)">${r.tanggal || '-'}</td>
+                        <td><span class="pill ${r.tipe === 'pemasukan' ? 'pill-in' : 'pill-out'}">${r.tipe}</span></td>
+                        <td>${r.kategori}</td>
+                        <td style="font-weight:700;">${rp(r.nominal)}</td>
+                        <td style="color:var(--text-muted)">${r.catatan || '-'}</td>
+                      </tr>`).join('')}
+                  </tbody>
+                </table>
+              </div>` : `<p style="color:var(--text-muted);font-size:13px;">Belum ada transaksi tercatat.</p>`}
+          </div>
+        </div>`;
+    }
+
+    function renderPemasukan() {
+      setHeader('Tambah Pemasukan', `Saldo saat ini: ${rp(state.data.saldo)}`);
+      document.getElementById('pageContent').innerHTML = `
+        <div class="card" style="max-width:520px;">
+          <div class="card-header"><span class="card-title">Form Pemasukan</span></div>
+          <div class="form-group">
+            <label class="form-label">Nominal Pemasukan (Rp)</label>
+            <input id="inNominal" class="form-control" type="text" placeholder="Contoh: 500000 atau 500.000">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Catatan / Sumber (Opsional)</label>
+            <input id="inCatatan" class="form-control" type="text" placeholder="Contoh: Gaji bulanan, bonus">
+          </div>
+          <button class="btn btn-teal" onclick="submitPemasukan()">Simpan Pemasukan</button>
+        </div>`;
+    }
+
+    async function submitPemasukan() {
+      const nominal = document.getElementById('inNominal').value;
+      const catatan = document.getElementById('inCatatan').value;
+      try {
+        const res = await api('/api/pemasukan', 'POST', { nominal, catatan });
+        state.data = res.data;
+        showToast(res.pesan);
+        renderPemasukan();
+      } catch (e) {
+        showToast(e.message, 'error');
+      }
+    }
+
+    function renderPengeluaran() {
+      setHeader('Catat Pengeluaran', `Sisa saldo saat ini: ${rp(state.data.saldo)}`);
+      const opts = state.kategori.map((k) => `<option value="${k}">${k}</option>`).join('');
+      document.getElementById('pageContent').innerHTML = `
+        <div class="card" style="max-width:520px;">
+          <div class="card-header"><span class="card-title">Form Pengeluaran</span></div>
+          <div class="form-group">
+            <label class="form-label">Kategori Pengeluaran</label>
+            <select id="outKategori" class="form-control">${opts}</select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nominal Pengeluaran (Rp)</label>
+            <input id="outNominal" class="form-control" type="text" placeholder="Contoh: 75000">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Catatan (Opsional)</label>
+            <input id="outCatatan" class="form-control" type="text" placeholder="Contoh: Makan siang">
+          </div>
+          <button class="btn btn-coral" onclick="submitPengeluaran()">Simpan Pengeluaran</button>
+        </div>`;
+    }
+
+    async function submitPengeluaran() {
+      const kategori = document.getElementById('outKategori').value;
+      const nominal = document.getElementById('outNominal').value;
+      const catatan = document.getElementById('outCatatan').value;
+      try {
+        const res = await api('/api/pengeluaran', 'POST', { kategori, nominal, catatan });
+        state.data = res.data;
+        showToast(res.pesan);
+        if (res.peringatan) showToast(res.peringatan, 'warn');
+        renderPengeluaran();
+      } catch (e) {
+        showToast(e.message, 'error');
+      }
+    }
+
+    function renderAlokasi() {
+      const d = state.data;
+      setHeader('Tabungan & Uang Darurat', `Saldo utama tersedia: ${rp(d.saldo)}`);
+
+      const cardTarget = (judul, nilai, target, warna) => {
+        const pct = target > 0 ? Math.min(100, (nilai / target) * 100) : 0;
+        return `
+          <div class="card">
+            <div style="font-size:13px;color:var(--text-muted);">${judul}</div>
+            <div style="font-size:24px;font-weight:800;color:${warna};margin:6px 0 12px;">${rp(nilai)}</div>
+            <div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:${warna};"></div></div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:8px;">
+              ${target > 0 ? `Target: ${rp(target)} (${pct.toFixed(0)}%)` : 'Target belum diatur'}
+            </div>
+          </div>`;
+      };
+
+      document.getElementById('pageContent').innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="grid-2">
+            ${cardTarget('Tabungan', d.tabungan, d.target_tabungan, 'var(--accent-purple)')}
+            ${cardTarget('Uang Darurat', d.uang_darurat, d.target_uang_darurat, 'var(--accent-amber)')}
+          </div>
+          <div class="card" style="max-width:640px;">
+            <div class="card-header"><span class="card-title">Kelola Dana &amp; Target</span></div>
+            <div class="grid-2" style="grid-template-columns:1fr 1fr;">
+              <div class="form-group">
+                <label class="form-label">Tujuan / Sumber</label>
+                <select id="alKunci" class="form-control">
+                  <option value="tabungan">Tabungan</option>
+                  <option value="uang_darurat">Uang Darurat</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Nominal (Rp)</label>
+                <input id="alNominal" class="form-control" type="text" placeholder="Contoh: 250000">
+              </div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;">
+              <button class="btn btn-teal" onclick="submitAlokasi('alokasi')">Alokasikan dari Saldo</button>
+              <button class="btn btn-amber" onclick="submitAlokasi('tarik')">Tarik ke Saldo</button>
+              <button class="btn btn-purple" onclick="submitAlokasi('target')">Set sebagai Target</button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    async function submitAlokasi(aksi) {
+      const kunci = document.getElementById('alKunci').value;
+      const nominal = document.getElementById('alNominal').value;
+      try {
+        const res = await api('/api/alokasi', 'POST', { aksi, kunci, nominal });
+        state.data = res.data;
+        showToast(res.pesan);
+        renderAlokasi();
+      } catch (e) {
+        showToast(e.message, 'error');
+      }
+    }
+
+    function renderGrafik() {
+      const d = state.data;
+      setHeader('Grafik & Analisa Keuangan', 'Visualisasi interaktif arus dana & proporsi pengeluaran');
+      document.getElementById('pageContent').innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><span class="card-title">Grafik Ringkasan Keuangan</span></div>
+              ${buildBarChartSVG(d)}
+            </div>
+            <div class="card">
+              <div class="card-header"><span class="card-title">Grafik Pengeluaran per Kategori</span></div>
+              ${buildDonutChartHTML(d)}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderRiwayat() {
+      setHeader('Riwayat Transaksi', 'Filter atau hapus transaksi yang tercatat');
+      const riwayat = state.data.riwayat || [];
+      const f = state.riwayatFilter;
+      const tampil = riwayat
+        .map((item, idx) => ({ ...item, _idx: idx }))
+        .filter((item) => f === 'semua' || item.tipe === f)
+        .reverse();
+
+      document.getElementById('pageContent').innerHTML = `
+        <div class="card">
+          <div class="card-header">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn ${f === 'semua' ? 'btn-teal' : 'btn-ghost'}" onclick="setFilterRiwayat('semua')">Semua</button>
+              <button class="btn ${f === 'pemasukan' ? 'btn-teal' : 'btn-ghost'}" onclick="setFilterRiwayat('pemasukan')">Pemasukan</button>
+              <button class="btn ${f === 'pengeluaran' ? 'btn-coral' : 'btn-ghost'}" onclick="setFilterRiwayat('pengeluaran')">Pengeluaran</button>
+            </div>
+          </div>
+          ${tampil.length ? `
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Tanggal</th><th>Tipe</th><th>Kategori</th><th>Nominal</th><th>Catatan</th><th>Aksi</th></tr></thead>
+                <tbody>
+                  ${tampil.map((r) => `
+                    <tr>
+                      <td style="color:var(--text-muted)">${r.tanggal || '-'}</td>
+                      <td><span class="pill ${r.tipe === 'pemasukan' ? 'pill-in' : 'pill-out'}">${r.tipe}</span></td>
+                      <td>${r.kategori}</td>
+                      <td style="font-weight:700;">${rp(r.nominal)}</td>
+                      <td style="color:var(--text-muted)">${r.catatan || '-'}</td>
+                      <td><button class="btn btn-ghost" style="padding:5px 10px;font-size:11px;color:var(--accent-coral);" onclick="hapusRiwayat(${r._idx})">Hapus</button></td>
+                    </tr>`).join('')}
+                </tbody>
+              </table>
+            </div>` : `<p style="color:var(--text-muted);font-size:13px;padding:16px 0;">Belum ada transaksi pada filter ini.</p>`}
+        </div>`;
+    }
+
+    function setFilterRiwayat(f) {
+      state.riwayatFilter = f;
+      renderRiwayat();
+    }
+
+    async function hapusRiwayat(index) {
+      if (!confirm('Hapus transaksi ini dan kembalikan saldonya?')) return;
+      try {
+        const res = await api('/api/riwayat/hapus', 'POST', { index });
+        state.data = res.data;
+        showToast(res.pesan);
+        renderRiwayat();
+      } catch (e) {
+        showToast(e.message, 'error');
+      }
+    }
+
+    function renderBudget() {
+      const d = state.data;
+      const budget = d.budget || {};
+      const rincian = d.rincian_pengeluaran || {};
+      setHeader('Anggaran (Budget) per Kategori', 'Pantau dan atur batas maksimal pengeluaran');
+
+      const opts = state.kategori.map((k) => `<option value="${k}">${k}</option>`).join('');
+      const rows = state.kategori.map((k) => {
+        const terpakai = rincian[k] || 0;
+        const batas = budget[k] || 0;
+        const pct = batas > 0 ? Math.min(100, (terpakai / batas) * 100) : 0;
+        const status = batas <= 0
+          ? `<span class="pill" style="background:var(--bg-sidebar);color:var(--text-muted);">Belum diatur</span>`
+          : terpakai > batas
+            ? `<span class="pill pill-out">Melebihi (${(terpakai / batas * 100).toFixed(0)}%)</span>`
+            : `<span class="pill pill-in">Aman (${(terpakai / batas * 100).toFixed(0)}%)</span>`;
+
+        return `
+          <tr>
+            <td>${k}</td>
+            <td>${rp(terpakai)}</td>
+            <td>${batas > 0 ? rp(batas) : '-'}</td>
+            <td style="min-width:140px;">
+              <div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:${terpakai > batas ? 'var(--accent-coral)' : 'var(--accent-teal)'};"></div></div>
+            </td>
+            <td>${status}</td>
+          </tr>`;
+      }).join('');
+
+      document.getElementById('pageContent').innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Kategori</th><th>Terpakai</th><th>Batas Anggaran</th><th>Progres</th><th>Status</th></tr></thead>
+                <tbody>${rows}</tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card" style="max-width:620px;">
+            <div class="card-header"><span class="card-title">Atur Batas Anggaran</span></div>
+            <div class="grid-2" style="grid-template-columns:1fr 1fr;">
+              <div class="form-group">
+                <label class="form-label">Kategori</label>
+                <select id="bgKategori" class="form-control">${opts}</select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Batas Nominal (Rp)</label>
+                <input id="bgNominal" class="form-control" type="text" placeholder="Contoh: 1000000">
+              </div>
+            </div>
+            <button class="btn btn-teal" onclick="submitBudget()">Simpan Anggaran</button>
+          </div>
+        </div>`;
+    }
+
+    async function submitBudget() {
+      const kategori = document.getElementById('bgKategori').value;
+      const nominal = document.getElementById('bgNominal').value;
+      try {
+        const res = await api('/api/budget', 'POST', { kategori, nominal });
+        state.data = res.data;
+        showToast(res.pesan);
+        renderBudget();
+      } catch (e) {
+        showToast(e.message, 'error');
+      }
+    }
+
+    function renderAkun() {
+      setHeader('Pengaturan Akun', `Login sebagai @${state.username}`);
+      document.getElementById('pageContent').innerHTML = `
+        <div class="card" style="max-width:460px;">
+          <div class="card-header"><span class="card-title">Ganti Password</span></div>
+          <div class="form-group">
+            <label class="form-label">Password Lama</label>
+            <input id="pwLama" class="form-control" type="password">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password Baru</label>
+            <input id="pwBaru" class="form-control" type="password">
+          </div>
+          <button class="btn btn-teal" onclick="submitPassword()">Perbarui Password</button>
+        </div>`;
+    }
+
+    async function submitPassword() {
+      const password_lama = document.getElementById('pwLama').value;
+      const password_baru = document.getElementById('pwBaru').value;
+      try {
+        const res = await api('/api/password', 'POST', { password_lama, password_baru });
+        showToast(res.pesan);
+        renderAkun();
+      } catch (e) {
+        showToast(e.message, 'error');
+      }
+    }
+
+    // Cek sesi tersimpan saat halaman dimuat
+    (async function init() {
+      if (!state.token) return;
+      try {
+        const res = await api('/api/data');
+        state.username = res.username;
+        state.kategori = res.kategori;
+        state.data = res.data;
+        enterApp();
+      } catch (_) {
+        localStorage.removeItem('ku_token');
+        state.token = '';
+      }
+    })();
+  </script>
+</body>
+</html>
