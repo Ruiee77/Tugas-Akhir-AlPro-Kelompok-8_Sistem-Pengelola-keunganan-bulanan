@@ -3,13 +3,33 @@ import json
 import os
 
 from analisa import menu_analisa
-from login import daftar, login_user
+from login import daftar, ganti_password, login_user
 from alokasi_saldo import menu_sisa_uang
 from pengeluaran_dan_pemasukan import (
     buat_data,
+    menu_budget,
     menu_pemasukan,
     menu_pengeluaran,
+    menu_riwayat,
     rp,
+)
+from tui import (
+    ABU,
+    BOLD,
+    HIJAU,
+    KUNING,
+    MERAH,
+    PUTIH,
+    RESET,
+    TEAL,
+    UNGU,
+    banner_aplikasi,
+    bersihkan_layar,
+    cetak_error,
+    header_halaman,
+    jeda,
+    kotak_menu,
+    tampil_dashboard_kaya,
 )
 
 BATAS_INPUT_SALAH = 3   # salah pilih menu 3x berturut-turut -> keluar otomatis
@@ -19,21 +39,35 @@ FILE_KEUANGAN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "keuang
 
 # ---------------------------------------------------- SIMPAN / MUAT DATA USER
 def _normalisasi_data(mentah):
-    """Pastikan struktur data user lengkap sesuai buat_data() dari menu_nadib_apdet."""
+    """Pastikan struktur data user lengkap sesuai buat_data()."""
     standar = buat_data()
     if not isinstance(mentah, dict):
         return standar
 
-    for kunci in ("saldo", "pemasukan", "pengeluaran", "tabungan", "uang_darurat"):
+    for kunci in (
+        "saldo",
+        "pemasukan",
+        "pengeluaran",
+        "tabungan",
+        "uang_darurat",
+        "target_tabungan",
+        "target_uang_darurat",
+    ):
         nilai = mentah.get(kunci, 0)
         if isinstance(nilai, (int, float)):
             standar[kunci] = nilai
 
-    rincian_mentah = mentah.get("rincian_pengeluaran")
-    if isinstance(rincian_mentah, dict):
-        for kategori, nilai in rincian_mentah.items():
-            if isinstance(nilai, (int, float)):
-                standar["rincian_pengeluaran"][kategori] = nilai
+    for kunci_dict in ("rincian_pengeluaran", "budget"):
+        isi_mentah = mentah.get(kunci_dict)
+        if isinstance(isi_mentah, dict):
+            for kategori, nilai in isi_mentah.items():
+                if isinstance(nilai, (int, float)):
+                    standar[kunci_dict][kategori] = nilai
+
+    riwayat_mentah = mentah.get("riwayat")
+    if isinstance(riwayat_mentah, list):
+        standar["riwayat"] = [item for item in riwayat_mentah if isinstance(item, dict)]
+
     return standar
 
 
@@ -82,30 +116,23 @@ def simpan_data_pengguna(username, data):
 
 # ------------------------------------------------------------------ DASHBOARD
 def tampil_dashboard(data, username=None):
-    """Tampilkan ringkasan saldo, pemasukan, pengeluaran, tabungan, dan uang darurat."""
-    print("\n" + "=" * 40)
-    if username:
-        print(f"          DASHBOARD ({username})")
-    else:
-        print("               DASHBOARD")
-    print("=" * 40)
-    print(f"Saldo        : {rp(data['saldo'])}")
-    print(f"Pemasukan    : {rp(data['pemasukan'])}")
-    print(f"Pengeluaran  : {rp(data['pengeluaran'])}")
-    print(f"Tabungan     : {rp(data['tabungan'])}")
-    print(f"Uang Darurat : {rp(data.get('uang_darurat', 0))}")
-    print("=" * 40 + "\n")
+    """Tampilkan ringkasan saldo, pemasukan, pengeluaran, tabungan, grafik mini & transaksi."""
+    tampil_dashboard_kaya(data, username, rp)
 
 
 # ------------------------------------------------------------------ MENU AWAL
 def tampil_menu_awal():
-    print("=" * 40)
-    print("          APLIKASI KEUANGAN")
-    print("=" * 40)
-    print("1. Login")
-    print("2. Daftar (belum punya akun)")
-    print("0. Keluar")
-    print("-" * 40)
+    bersihkan_layar()
+    banner_aplikasi()
+    kotak_menu(
+        "MENU AKSES AKUN",
+        [
+            f"{TEAL}[1]{RESET} {BOLD}Login{RESET}  {ABU}(Masuk ke akun yang sudah terdaftar){RESET}",
+            f"{HIJAU}[2]{RESET} {BOLD}Daftar{RESET} {ABU}(Buat akun baru){RESET}",
+            f"{MERAH}[0]{RESET} {BOLD}Keluar{RESET} {ABU}(Tutup aplikasi){RESET}",
+        ],
+        warna=TEAL,
+    )
 
 
 def proses_login(akun):
@@ -157,43 +184,61 @@ def menu_awal(akun):
 
 # ----------------------------------------------------------------- MENU UTAMA
 def tampil_menu():
-    print("-" * 40)
-    print("MENU UTAMA")
-    print("1. Lihat Dashboard")
-    print("2. Pemasukan")
-    print("3. Pengeluaran")
-    print("4. Sisa Uang (Tabungan & Uang Darurat)")
-    print("5. Analisa Keuangan")
-    print("0. Keluar")
-    print("-" * 40)
+    kotak_menu(
+        "NAVIGASI MENU UTAMA",
+        [
+            f"{HIJAU}[1]{RESET} Tambah Pemasukan       {KUNING}[5]{RESET} Riwayat Transaksi",
+            f"{MERAH}[2]{RESET} Catat Pengeluaran      {UNGU}[6]{RESET} Atur Anggaran (Budget)",
+            f"{UNGU}[3]{RESET} Tabungan & Darurat     {PUTIH}[7]{RESET} Ganti Password",
+            f"{TEAL}[4]{RESET} Analisa Keuangan       {KUNING}[8]{RESET} Logout (Ganti Akun)",
+            f"{MERAH}[0]{RESET} Keluar Program",
+        ],
+        warna=TEAL,
+    )
 
 
-def menu_utama(data, username=None):
-    """Loop utama setelah login. Keluar manual (0) atau otomatis (salah 3x)."""
+def menu_utama(data, username=None, akun=None):
+    """Loop utama setelah login. Return 'logout' jika ganti akun, atau 'keluar'."""
     input_salah = 0
     while True:
+        bersihkan_layar()
+        tampil_dashboard(data, username)
         tampil_menu()
-        pilihan = input("Pilih menu : ").strip()
+        pilihan = input(f"{TEAL}▸{RESET} Pilih menu : ").strip()
 
         if pilihan == "1":
-            tampil_dashboard(data, username)
-        elif pilihan == "2":
             menu_pemasukan(data)
-        elif pilihan == "3":
+        elif pilihan == "2":
             menu_pengeluaran(data)
-        elif pilihan == "4":
+        elif pilihan == "3":
             menu_sisa_uang(data)
-        elif pilihan == "5":
+        elif pilihan == "4":
             menu_analisa(data)
+        elif pilihan == "5":
+            menu_riwayat(data)
+        elif pilihan == "6":
+            menu_budget(data)
+        elif pilihan == "7":
+            if akun is not None and username:
+                header_halaman("GANTI PASSWORD", f"Akun aktif: {username}", warna=PUTIH)
+                ganti_password(akun, username)
+                jeda()
+            else:
+                cetak_error("Fitur ganti password tidak tersedia pada mode ini.")
+                jeda()
+        elif pilihan == "8":
+            print(f"{KUNING}Berhasil logout.{RESET}\n")
+            return "logout"
         elif pilihan == "0":
-            print("Terima kasih, program selesai.")
-            break
+            print(f"{TEAL}Terima kasih, program selesai.{RESET}")
+            return "keluar"
         else:
             input_salah += 1
-            print(f"Pilihan tidak valid ({input_salah}/{BATAS_INPUT_SALAH}).\n")
+            cetak_error(f"Pilihan tidak valid ({input_salah}/{BATAS_INPUT_SALAH}).")
             if input_salah >= BATAS_INPUT_SALAH:
-                print("Terlalu banyak input salah. Program keluar otomatis.")
-                break
+                cetak_error("Terlalu banyak input salah. Program keluar otomatis.")
+                return "keluar"
+            jeda()
             continue
 
         input_salah = 0
@@ -205,15 +250,18 @@ def menu_utama(data, username=None):
 def main():
     akun = {}
     try:
-        username = menu_awal(akun)
-        if not username:
-            return
-        data = muat_data_pengguna(username)
-        try:
-            tampil_dashboard(data, username)
-            menu_utama(data, username)
-        finally:
-            simpan_data_pengguna(username, data)
+        while True:
+            username = menu_awal(akun)
+            if not username:
+                return
+            data = muat_data_pengguna(username)
+            aksi = "keluar"
+            try:
+                aksi = menu_utama(data, username, akun)
+            finally:
+                simpan_data_pengguna(username, data)
+            if aksi != "logout":
+                return
     except (KeyboardInterrupt, EOFError):
         print("\nProgram dihentikan.")
 

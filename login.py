@@ -62,11 +62,18 @@ def _cocok(tersimpan, password):
     return False
 
 
+def _buat_hash(password):
+    """Buat dictionary {salt, hash} menggunakan PBKDF2-HMAC-SHA256."""
+    salt = os.urandom(16)
+    hasil = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, ITERASI_HASH)
+    return {"salt": salt.hex(), "hash": hasil.hex()}
+
+
 # ------------------------------------------------------------------- daftar
 def daftar(akun):
     """
     Minta input username & password baru, simpan ke dictionary akun
-    DAN ke users.json.
+    DAN ke users.json (ter-hash dengan PBKDF2-HMAC-SHA256).
 
     Return:
         True  -> akun berhasil didaftarkan
@@ -85,7 +92,7 @@ def daftar(akun):
         print("Username sudah terdaftar")
         return False
 
-    akun[username] = password
+    akun[username] = _buat_hash(password)
     try:
         simpan_akun(akun)
     except OSError:
@@ -94,6 +101,36 @@ def daftar(akun):
         return False
 
     print("Pendaftaran berhasil")
+    return True
+
+
+def ganti_password(akun, username):
+    """Ubah password untuk `username` yang sedang login."""
+    _sinkron(akun)
+    if username not in akun:
+        print("Akun tidak ditemukan.")
+        return False
+
+    password_lama = input("Password lama : ").strip()
+    if not _cocok(akun[username], password_lama):
+        print("Password lama salah.")
+        return False
+
+    password_baru = input("Password baru : ").strip()
+    if not password_baru:
+        print("Password baru tidak boleh kosong.")
+        return False
+
+    data_lama = akun[username]
+    akun[username] = _buat_hash(password_baru)
+    try:
+        simpan_akun(akun)
+    except OSError:
+        akun[username] = data_lama
+        print("Gagal menyimpan password baru ke users.json.")
+        return False
+
+    print("Password berhasil diperbarui.")
     return True
 
 
@@ -155,12 +192,14 @@ if __name__ == "__main__":
         print("\n--- Tes daftar ---")
         akun_uji = {}
         assert jalankan(daftar, akun_uji, ["budi", "1234"]) is True
-        assert akun_uji == {"budi": "1234"}
+        assert isinstance(akun_uji["budi"], dict)
+        assert "salt" in akun_uji["budi"] and "hash" in akun_uji["budi"]
         with open(FILE_AKUN, encoding="utf-8") as f:
-            assert json.load(f) == {"budi": "1234"}           # tersimpan di file
+            tersimpan_file = json.load(f)
+            assert tersimpan_file == akun_uji                # tersimpan di file
 
         assert jalankan(daftar, akun_uji, ["budi", "9999"]) is False   # username dobel
-        assert muat_akun() == {"budi": "1234"}                          # tidak tertimpa
+        assert muat_akun() == akun_uji                                   # tidak tertimpa
         assert jalankan(daftar, akun_uji, ["", "1234"]) is False        # username kosong
         assert jalankan(daftar, akun_uji, ["ani", ""]) is False         # password kosong
 
@@ -168,6 +207,12 @@ if __name__ == "__main__":
         assert jalankan(login, akun_uji, ["budi", "1234"]) is True      # benar
         assert jalankan(login, akun_uji, ["budi", "salah"]) is False    # password salah
         assert jalankan(login, akun_uji, ["tidakada", "1234"]) is False  # user tidak ada
+
+        print("\n--- Tes ganti password ---")
+        assert jalankan(lambda a: ganti_password(a, "budi"), akun_uji, ["salah", "5678"]) is False
+        assert jalankan(lambda a: ganti_password(a, "budi"), akun_uji, ["1234", "5678"]) is True
+        assert jalankan(login, akun_uji, ["budi", "5678"]) is True
+        assert jalankan(lambda a: ganti_password(a, "budi"), akun_uji, ["5678", "1234"]) is True
 
         print("\n--- Tes 'program ditutup lalu dibuka lagi' ---")
         akun_baru = {}                                   # memori kosong, seperti program baru
